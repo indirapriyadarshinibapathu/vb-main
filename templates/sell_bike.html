@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Your Bike - Vahan Bazar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="{{ url_for('index') }}" class="text-2xl font-bold text-gray-800">Vahan Bazar</a>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="{{ url_for('listings') }}" class="text-gray-600 hover:text-blue-600">All Bikes</a>
+                <a href="{{ url_for('used_bikes') }}" class="text-gray-600 hover:text-blue-600">Used Bikes</a>
+                <a href="{{ url_for('compare') }}" class="text-gray-600 hover:text-blue-600">Compare</a>
+                <a href="{{ url_for('calculators') }}" class="text-gray-600 hover:text-blue-600">Calculators</a>
+                <a href="{{ url_for('showrooms') }}" class="text-gray-600 hover:text-blue-600">Showrooms</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="{{ url_for('sell_bike') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">Sell Your Bike</a>
+                <button id="mobile-menu-button" class="md:hidden text-gray-600 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4">
+            <a href="{{ url_for('listings') }}" class="block py-2 text-gray-600 hover:text-blue-600">All Bikes</a>
+            <a href="{{ url_for('used_bikes') }}" class="block py-2 text-gray-600 hover:text-blue-600">Used Bikes</a>
+            <a href="{{ url_for('compare') }}" class="block py-2 text-gray-600 hover:text-blue-600">Compare</a>
+            <a href="{{ url_for('calculators') }}" class="block py-2 text-gray-600 hover:text-blue-600">Calculators</a>
+            <a href="{{ url_for('showrooms') }}" class="block py-2 text-gray-600 hover:text-blue-600">Showrooms</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+            <h1 class="text-2xl font-bold text-center mb-6">List Your Bike for Sale</h1>
+            <form action="{{ url_for('sell_bike') }}" method="POST" class="space-y-4">
+                <div>
+                    <label for="brand" class="block text-sm font-medium text-gray-700">Brand</label>
+                    <input type="text" name="brand" id="brand" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="model" class="block text-sm font-medium text-gray-700">Model</label>
+                    <input type="text" name="model" id="model" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="year" class="block text-sm font-medium text-gray-700">Registration Year</label>
+                    <input type="number" name="year" id="year" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="kms_driven" class="block text-sm font-medium text-gray-700">KMs Driven</label>
+                    <input type="number" name="kms_driven" id="kms_driven" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="price" class="block text-sm font-medium text-gray-700">Asking Price (₹)</label>
+                    <input type="number" name="price" id="price" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="image_url" class="block text-sm font-medium text-gray-700">Image URL (Optional)</label>
+                    <input type="url" name="image_url" id="image_url" placeholder="https://placehold.co/600x400" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <hr class="my-6">
+                <h2 class="text-xl font-semibold">Your Contact Details</h2>
+                <div>
+                    <label for="owner_name" class="block text-sm font-medium text-gray-700">Name</label>
+                    <input type="text" name="owner_name" id="owner_name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="contact" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                    <input type="tel" name="contact" id="contact" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="location" class="block text-sm font-medium text-gray-700">Location (City, State)</label>
+                    <input type="text" name="location" id="location" value="Guntur, Andhra Pradesh" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-md hover:bg-blue-700 text-lg font-semibold">Submit Listing</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-6 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-2">Vahan Bazar</h3>
+                    <p class="text-gray-400">Your one-stop destination for new and used two-wheelers.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">Quick Links</h3>
+                    <ul>
+                        <li><a href="{{ url_for('listings') }}" class="hover:text-blue-400">New Bikes</a></li>
+                        <li><a href="{{ url_for('used_bikes') }}" class="hover:text-blue-400">Used Bikes</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500">
+                <p>&copy; 2025 Vahan Bazar. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+
+</body>
+</html>
+

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Used Bikes - Vahan Bazar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="{{ url_for('index') }}" class="text-2xl font-bold text-gray-800">Vahan Bazar</a>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="{{ url_for('listings') }}" class="text-gray-600 hover:text-blue-600">All Bikes</a>
+                <a href="{{ url_for('used_bikes') }}" class="text-gray-600 hover:text-blue-600">Used Bikes</a>
+                <a href="{{ url_for('compare') }}" class="text-gray-600 hover:text-blue-600">Compare</a>
+                <a href="{{ url_for('calculators') }}" class="text-gray-600 hover:text-blue-600">Calculators</a>
+                <a href="{{ url_for('showrooms') }}" class="text-gray-600 hover:text-blue-600">Showrooms</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="{{ url_for('sell_bike') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">Sell Your Bike</a>
+                <button id="mobile-menu-button" class="md:hidden text-gray-600 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="/logout" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">Logout</a>
+                <button id="mobile-menu-button" class="md:hidden text-gray-600 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4">
+            <a href="{{ url_for('listings') }}" class="block py-2 text-gray-600 hover:text-blue-600">All Bikes</a>
+            <a href="{{ url_for('used_bikes') }}" class="block py-2 text-gray-600 hover:text-blue-600">Used Bikes</a>
+            <a href="{{ url_for('compare') }}" class="block py-2 text-gray-600 hover:text-blue-600">Compare</a>
+            <a href="{{ url_for('calculators') }}" class="block py-2 text-gray-600 hover:text-blue-600">Calculators</a>
+            <a href="{{ url_for('showrooms') }}" class="block py-2 text-gray-600 hover:text-blue-600">Showrooms</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold">Used Bikes for Sale</h1>
+            <a href="{{ url_for('sell_bike') }}" class="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700">
+                <i class="fas fa-plus-circle mr-2"></i>Sell Your Bike
+            </a>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for bike in used_bikes %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden relative">
+                {% if bike.seller_username == current_user %}
+                <div class="absolute top-2 right-2 flex space-x-2">
+                    <span class="bg-green-600 text-white text-xs font-semibold px-2 py-1 rounded">Yours</span>
+                    <button 
+                        class="bg-red-600 text-white text-xs font-semibold px-2 py-1 rounded hover:bg-red-700"
+                        onclick="deleteBike('{{ bike.model }}')">
+                        Delete
+                    </button>
+                </div>
+                {% endif %}
+                <img src="{{ bike.image_url or 'https://placehold.co/600x400/EFEFEF/AAAAAA?text=Used+Bike' }}" alt="{{ bike.model }}" class="w-full h-52 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold">{{ bike.year }} {{ bike.brand }} {{ bike.model }}</h3>
+                    <p class="text-2xl font-bold text-blue-600 my-2">₹ {{ "{:,.0f}".format(bike.price|int) }}</p>
+                    <div class="text-sm text-gray-600 border-t pt-3 mt-3">
+                        <p><i class="fas fa-tachometer-alt w-5 mr-1 text-gray-500"></i>{{ bike.kms_driven }} kms driven</p>
+                        <p><i class="fas fa-map-marker-alt w-5 mr-1 text-gray-500"></i>{{ bike.location }}</p>
+                        <p><i class="fas fa-user w-5 mr-1 text-gray-500"></i>Contact: {{ bike.contact }}</p>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="col-span-full text-center text-gray-600">No used bikes listed yet. Be the first to sell!</p>
+            {% endfor %}
+        </div>        
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-6 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-2">Vahan Bazar</h3>
+                    <p class="text-gray-400">Your one-stop destination for new and used two-wheelers.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">Quick Links</h3>
+                    <ul>
+                        <li><a href="{{ url_for('listings') }}" class="hover:text-blue-400">New Bikes</a></li>
+                        <li><a href="{{ url_for('used_bikes') }}" class="hover:text-blue-400">Used Bikes</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500">
+                <p>&copy; 2025 Vahan Bazar. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        function deleteBike(id) {
+            fetch(`/delete_bike?bike_id=${id}`).then(resp => window.location.href = '/used_bikes');
+        }
+    </script>
+
+</body>
+</html>
+

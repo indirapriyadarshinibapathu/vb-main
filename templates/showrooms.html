@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Showrooms - Vahan Bazar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50">
+
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="{{ url_for('index') }}" class="text-2xl font-bold text-gray-800">Vahan Bazar</a>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="{{ url_for('listings') }}" class="text-gray-600 hover:text-blue-600">All Bikes</a>
+                <a href="{{ url_for('used_bikes') }}" class="text-gray-600 hover:text-blue-600">Used Bikes</a>
+                <a href="{{ url_for('compare') }}" class="text-gray-600 hover:text-blue-600">Compare</a>
+                <a href="{{ url_for('calculators') }}" class="text-gray-600 hover:text-blue-600">Calculators</a>
+                <a href="{{ url_for('showrooms') }}" class="text-gray-600 hover:text-blue-600">Showrooms</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="{{ url_for('sell_bike') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">Sell Your Bike</a>
+                <button id="mobile-menu-button" class="md:hidden text-gray-600 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="/logout" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">Logout</a>
+                <button id="mobile-menu-button" class="md:hidden text-gray-600 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4">
+            <a href="{{ url_for('listings') }}" class="block py-2 text-gray-600 hover:text-blue-600">All Bikes</a>
+            <a href="{{ url_for('used_bikes') }}" class="block py-2 text-gray-600 hover:text-blue-600">Used Bikes</a>
+            <a href="{{ url_for('compare') }}" class="block py-2 text-gray-600 hover:text-blue-600">Compare</a>
+            <a href="{{ url_for('calculators') }}" class="block py-2 text-gray-600 hover:text-blue-600">Calculators</a>
+            <a href="{{ url_for('showrooms') }}" class="block py-2 text-gray-600 hover:text-blue-600">Showrooms</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8">
+        <h1 class="text-3xl font-bold mb-8">Find a Showroom Near You in Guntur</h1>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for showroom in showrooms %}
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-xl font-bold text-gray-800">{{ showroom.name }}</h2>
+                <p class="text-md text-blue-600 font-semibold">{{ showroom.brand }}</p>
+                <p class="text-gray-600 mt-2"><i class="fas fa-map-marker-alt w-5 mr-1 text-gray-500"></i>{{ showroom.location }}</p>
+                <p class="text-gray-600"><i class="fas fa-phone w-5 mr-1 text-gray-500"></i>{{ showroom.phone }}</p>
+                <button onclick="openTestRideModal('{{ showroom.id }}', '{{ showroom.name }}')" class="mt-4 w-full bg-gray-800 text-white py-2 rounded-md hover:bg-gray-900">Book Test Ride</button>
+            </div>
+            {% else %}
+            <p class="col-span-full text-center">No showrooms available.</p>
+            {% endfor %}
+        </div>
+
+        <div id="testRideModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+            <div class="bg-white p-8 rounded-lg shadow-2xl max-w-md w-full relative">
+                <button onclick="closeTestRideModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+                <h2 class="text-2xl font-bold mb-4">Book a Test Ride at <span id="modalShowroomName"></span></h2>
+                <form id="testRideForm" class="space-y-4">
+                    <input type="hidden" id="modalShowroomId" name="showroom">
+                    <div>
+                        <label for="name" class="block text-sm font-medium">Full Name</label>
+                        <input type="text" name="name" id="name" required class="mt-1 w-full px-3 py-2 border rounded-md">
+                    </div>
+                    <div>
+                        <label for="phone" class="block text-sm font-medium">Phone</label>
+                        <input type="tel" name="phone" id="phone" required class="mt-1 w-full px-3 py-2 border rounded-md">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium">Email</label>
+                        <input type="email" name="email" id="email" required class="mt-1 w-full px-3 py-2 border rounded-md">
+                    </div>
+                    <div>
+                        <label for="bike_model" class="block text-sm font-medium">Bike Model</label>
+                        <input type="text" name="bike_model" id="bike_model" placeholder="e.g., Hunter 350" required class="mt-1 w-full px-3 py-2 border rounded-md">
+                    </div>
+                    <div>
+                        <label for="date" class="block text-sm font-medium">Preferred Date</label>
+                        <input type="date" name="date" id="date" required class="mt-1 w-full px-3 py-2 border rounded-md">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">Submit Request</button>
+                </form>
+                <div id="form-message" class="mt-4 text-center"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-6 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-2">Vahan Bazar</h3>
+                    <p class="text-gray-400">Your one-stop destination for new and used two-wheelers.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">Quick Links</h3>
+                    <ul>
+                        <li><a href="{{ url_for('listings') }}" class="hover:text-blue-400">New Bikes</a></li>
+                        <li><a href="{{ url_for('used_bikes') }}" class="hover:text-blue-400">Used Bikes</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500">
+                <p>&copy; 2025 Vahan Bazar. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+        const modal = document.getElementById('testRideModal');
+        const form = document.getElementById('testRideForm');
+        const formMessage = document.getElementById('form-message');
+
+        function openTestRideModal(showroomId, showroomName) {
+            document.getElementById('modalShowroomId').value = showroomId;
+            document.getElementById('modalShowroomName').innerText = showroomName;
+            form.reset();
+            formMessage.innerHTML = '';
+            document.getElementById('date').min = new Date().toISOString().split("T")[0];
+            modal.classList.remove('hidden');
+        }
+
+        function closeTestRideModal() { modal.classList.add('hidden'); }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            formMessage.innerHTML = `<p class="text-blue-600">Submitting...</p>`;
+            try {
+                const response = await fetch("{{ url_for('book_test_ride') }}", { method: 'POST', body: formData });
+                const result = await response.json();
+                formMessage.innerHTML = result.success 
+                    ? `<p class="text-green-600">${result.message}</p>` 
+                    : `<p class="text-red-600">${result.message}</p>`;
+                if (result.success) setTimeout(closeTestRideModal, 3000);
+            } catch (error) {
+                formMessage.innerHTML = `<p class="text-red-600">An unexpected error occurred.</p>`;
+            }
+        });
+
+        window.addEventListener('click', e => { if (e.target == modal) closeTestRideModal(); });
+    </script>
+
+</body>
+</html>

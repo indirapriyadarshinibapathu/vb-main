@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Bikes - Vahan Bazar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- The following line assumes a Flask backend. For a static file, you would remove it. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Simple animation for the message box */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="{{ url_for('index') }}" class="text-2xl font-bold text-gray-800">Vahan Bazar</a>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="{{ url_for('listings') }}" class="text-gray-600 hover:text-blue-600">All Bikes</a>
+                <a href="{{ url_for('used_bikes') }}" class="text-gray-600 hover:text-blue-600">Used Bikes</a>
+                <a href="{{ url_for('compare') }}" class="text-blue-600 font-semibold border-b-2 border-blue-600">Compare</a>
+                <a href="{{ url_for('calculators') }}" class="text-gray-600 hover:text-blue-600">Calculators</a>
+                <a href="{{ url_for('showrooms') }}" class="text-gray-600 hover:text-blue-600">Showrooms</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="{{ url_for('sell_bike') }}" class="hidden sm:block bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300">Sell Your Bike</a>
+                <a href="/logout" class="hidden sm:block bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 transition duration-300">Logout</a>
+                <button id="mobile-menu-button" class="md:hidden text-gray-600 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4">
+            <a href="{{ url_for('listings') }}" class="block py-2 text-gray-600 hover:text-blue-600">All Bikes</a>
+            <a href="{{ url_for('used_bikes') }}" class="block py-2 text-gray-600 hover:text-blue-600">Used Bikes</a>
+            <a href="{{ url_for('compare') }}" class="block py-2 text-blue-600 font-semibold">Compare</a>
+            <a href="{{ url_for('calculators') }}" class="block py-2 text-gray-600 hover:text-blue-600">Calculators</a>
+            <a href="{{ url_for('showrooms') }}" class="block py-2 text-gray-600 hover:text-blue-600">Showrooms</a>
+            <a href="{{ url_for('sell_bike') }}" class="block py-2 text-gray-600 hover:text-blue-600">Sell Your Bike</a>
+            <a href="/logout" class="block py-2 text-gray-600 hover:text-blue-600">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <div class="bg-white p-8 rounded-lg shadow-lg">
+            <h1 class="text-3xl font-bold mb-2 text-center">Compare Two-Wheelers</h1>
+            <p class="text-center text-gray-500 mb-6">Select two bikes and click compare to see them side-by-side.</p>
+        
+            <!-- Selection UI -->
+            <div class="mb-8">
+                <form id="compareForm" action="{{ url_for('compare') }}" class="space-y-4 md:space-y-0 md:flex md:gap-4 md:justify-center md:items-center">
+                    {% set selected_ids = bikes_to_compare|map(attribute='id')|map('string')|list %}
+                    
+                    <!-- Bike 1 Selector -->
+                    <select name="bike1" class="bike-selector w-full md:w-1/3 px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <option value="">Select First Bike</option>
+                        {% set selected_1 = selected_ids[0] if selected_ids|length > 0 else '' %}
+                        {% for bike in all_bikes %}
+                        <option value="{{ bike.id }}" {% if bike.id|string == selected_1 %}selected{% endif %}>
+                            {{ bike.brand }} {{ bike.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <div class="text-center font-bold text-gray-500">VS</div>
+
+                    <!-- Bike 2 Selector -->
+                    <select name="bike2" class="bike-selector w-full md:w-1/3 px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <option value="">Select Second Bike</option>
+                        {% set selected_2 = selected_ids[1] if selected_ids|length > 1 else '' %}
+                        {% for bike in all_bikes %}
+                        <option value="{{ bike.id }}" {% if bike.id|string == selected_2 %}selected{% endif %}>
+                            {{ bike.brand }} {{ bike.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit" class="w-full md:w-auto bg-blue-600 text-white px-8 py-3 rounded-md hover:bg-blue-700 transition duration-300 font-semibold">
+                        <i class="fas fa-balance-scale-right mr-2"></i>Compare
+                    </button>
+                </form>
+                 <div id="error-message" class="text-center text-red-500 mt-4 font-medium hidden"></div>
+            </div>
+        
+            <!-- Comparison Table -->
+            {% if bikes_to_compare and bikes_to_compare|length >= 2 %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="p-4 border font-semibold text-gray-700">Feature</th>
+                            {% for bike in bikes_to_compare %}
+                            <th class="p-4 border text-center">
+                                <img src="{{ bike.image_url }}" alt="{{ bike.name }}" class="w-40 h-24 object-contain mx-auto rounded-md mb-2" onerror="this.src='https://placehold.co/160x96/e2e8f0/adb5bd?text=Image+N/A'">
+                                <p class="font-bold text-lg">{{ bike.name }}</p>
+                                <p class="text-sm text-gray-600">{{ bike.brand }}</p>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Price -->
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 border font-semibold">Price</td>
+                            {% for bike in bikes_to_compare %}
+                            <td class="p-4 border text-center font-bold text-blue-600 text-lg">₹ {{ "{:,.0f}".format(bike.price) }}</td>
+                            {% endfor %}
+                        </tr>
+                        <!-- Mileage -->
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 border font-semibold">Mileage</td>
+                            {% for bike in bikes_to_compare %}
+                            <td class="p-4 border text-center">{{ bike.mileage }} {% if bike.fuel_type == 'Electric' %}km/charge{% else %}kmpl{% endif %}</td>
+                            {% endfor %}
+                        </tr>
+                        <!-- Displacement -->
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 border font-semibold">Displacement</td>
+                            {% for bike in bikes_to_compare %}
+                            <td class="p-4 border text-center">{{ bike.displacement if bike.displacement and bike.displacement > 0 else 'N/A' }} cc</td>
+                            {% endfor %}
+                        </tr>
+                        <!-- Dynamically generate all other specs -->
+                        {% set all_specs = [] %}
+                        {% for bike in bikes_to_compare %}{% if bike.specs %}{% for key in bike.specs.keys() %}{% if key not in all_specs %}{{ all_specs.append(key) or '' }}{% endif %}{% endfor %}{% endif %}{% endfor %}
+                        
+                        {% for spec_key in all_specs|sort %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 border font-semibold">{{ spec_key.replace('_', ' ')|title }}</td>
+                            {% for bike in bikes_to_compare %}
+                            <td class="p-4 border text-center">{{ bike.specs.get(spec_key, '-') }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-12">
+                <i class="fas fa-motorcycle text-5xl text-gray-300 mb-4"></i>
+                <p class="text-gray-600">Your comparison results will appear here.</p>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-6 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-2">Vahan Bazar</h3>
+                    <p class="text-gray-400">Your one-stop destination for new and used two-wheelers.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">Quick Links</h3>
+                    <ul>
+                        <li><a href="{{ url_for('listings') }}" class="hover:text-blue-400">New Bikes</a></li>
+                        <li><a href="{{ url_for('used_bikes') }}" class="hover:text-blue-400">Used Bikes</a></li>
+                        <li><a href="#" class="hover:text-blue-400">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-500">
+                <p>&copy; 2025 Vahan Bazar. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Mobile Menu Toggle ---
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // --- Form Submission Logic ---
+        const compareForm = document.getElementById('compareForm');
+        const errorMessage = document.getElementById('error-message');
+
+        compareForm.addEventListener('submit', function(event) {
+            // ALWAYS prevent the default form submission, as we will handle it with a redirect
+            event.preventDefault();
+
+            const bike1 = this.elements['bike1'].value;
+            const bike2 = this.elements['bike2'].value;
+
+            // Hide previous error messages
+            errorMessage.classList.add('hidden');
+
+            // Validation: Check if both bikes are selected
+            if (!bike1 || !bike2) {
+                errorMessage.textContent = 'Please select two bikes to compare.';
+                errorMessage.classList.remove('hidden');
+                errorMessage.classList.add('fade-in');
+                return;
+            }
+
+            // Validation: Check if the bikes are different
+            if (bike1 === bike2) {
+                errorMessage.textContent = 'Please select two different bikes to compare.';
+                errorMessage.classList.remove('hidden');
+                errorMessage.classList.add('fade-in');
+                return;
+            }
+            
+            // If validation passes, construct the URL and redirect
+            const url = new URL(this.action); // Gets the base URL from the form's action attribute
+            const selectedIds = [bike1, bike2].join(',');
+            url.searchParams.set('ids', selectedIds);
+            
+            // Redirect to the new URL
+            window.location.href = url.toString();
+        });
+    </script>
+
+</body>
+</html>
+
